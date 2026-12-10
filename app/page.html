@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Desk</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1f2328; --muted: #6a6f76; --line: #e3e1da;
+  --accent: #2f6f5e; --accent-ink: #ffffff; --soft: #e8f0ec; --warn: #8a5a00;
+  --radius: 12px; --font: "Segoe UI", system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16181b; --panel: #1f2226; --ink: #e8e6e1; --muted: #9aa0a6; --line: #33373c; --accent: #6fbfa5; --accent-ink: #0f1a16; --soft: #22302b; --warn: #e0b45a; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font); }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 860px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .1px; }
+.status { color: var(--muted); font-size: 12.5px; flex: 1; min-width: 180px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: none; color: var(--muted); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+.ghost { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 16px 160px; }
+.hello { color: var(--muted); margin: 32px 0 12px; }
+.hello b { color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; }
+.chip:hover, .ghost:hover { border-color: var(--accent); }
+.q { margin: 22px 0 8px; display: flex; justify-content: flex-end; }
+.q div { background: var(--soft); border-radius: var(--radius); padding: 9px 13px; max-width: 85%; white-space: pre-wrap; }
+.a { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; position: relative; overflow-x: auto; }
+.a p { margin: .45em 0; } .a ul, .a ol { margin: .4em 0; padding-left: 1.3em; }
+.a table { border-collapse: collapse; margin: .6em 0; font-size: 14px; }
+.a th, .a td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; }
+.a th { background: var(--soft); }
+.a code { background: var(--soft); border-radius: 4px; padding: 0 4px; font-size: 13px; }
+.a h3, .a h4 { margin: .7em 0 .3em; font-size: 15px; }
+.meta { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.meta .rep { color: var(--muted); }
+.meta button { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+.steps { color: var(--muted); font-size: 13px; }
+.steps .now::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; animation: pulse 1s infinite alternate; }
+@keyframes pulse { from { opacity: .25 } to { opacity: 1 } }
+.steps details summary { cursor: pointer; }
+form { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding: 24px 16px 16px; }
+.box { max-width: 860px; margin: 0 auto; display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px; }
+textarea { flex: 1; border: 0; resize: none; background: none; color: var(--ink); font: inherit; padding: 6px 8px; max-height: 160px; outline: none; }
+.send { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer; }
+.send:disabled { opacity: .5; cursor: default; }
+.report { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: grid; gap: 6px; }
+.report label { font-size: 12.5px; color: var(--muted); }
+.report textarea { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-height: none; }
+.report .row { display: flex; gap: 8px; justify-content: flex-end; }
+.pending { color: var(--warn); font-size: 12px; }
+.hint { max-width: 860px; margin: 6px auto 0; color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1 id="title">Ask Desk</h1>
+  <span class="status" id="status">Checking data…</span>
+  <span class="pending" id="pending" hidden></span>
+  <span class="seg" role="group" aria-label="Engine">
+    <button id="e-claude" aria-pressed="true" title="Claude on your own Claude plan: best answers, can calculate">Claude</button>
+    <button id="e-local" aria-pressed="false" title="Runs on this laptop: nothing leaves it, simpler answers">Local</button>
+  </span>
+  <button class="ghost" id="new">New chat</button>
+</div></header>
+<main id="chat">
+  <p class="hello"><b>Ask anything about the team's files</b> — reports, headcount, absence, overtime, policies, how a number was calculated. Answers name the file they came from.</p>
+  <div class="chips"></div>
+</main>
+<form id="f">
+  <div class="box">
+    <textarea id="q" rows="1" placeholder="Ask a question… (Enter to send, Shift+Enter for a new line)"></textarea>
+    <button class="send" id="send">Ask</button>
+  </div>
+  <div class="hint" id="hint">Claude: best answers, uses your Claude plan.</div>
+</form>
+<script>
+const $ = s => document.querySelector(s);
+const chat = $('#chat'), q = $('#q'), sendBtn = $('#send');
+let engine = 'claude', session = null, history = [], busy = false, st = {};
+try { engine = localStorage.getItem('engine') || 'claude'; } catch {}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+}
+function md(text) {
+  const lines = String(text).replace(/\r/g, '').split('\n'); let html = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const row = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      html += '<table><tr>' + row(l).map(c => '<th>' + inline(c) + '</th>').join('') + '</tr>'; i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { html += '<tr>' + row(lines[i]).map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>'; i++; }
+      html += '</table>'; continue;
+    }
+    if (/^\s*[-*] /.test(l)) { html += '<ul>'; while (i < lines.length && /^\s*[-*] /.test(lines[i])) html += '<li>' + inline(lines[i++].replace(/^\s*[-*] /, '')) + '</li>'; html += '</ul>'; continue; }
+    if (/^\s*\d+[.)] /.test(l)) { html += '<ol>'; while (i < lines.length && /^\s*\d+[.)] /.test(lines[i])) html += '<li>' + inline(lines[i++].replace(/^\s*\d+[.)] /, '')) + '</li>'; html += '</ol>'; continue; }
+    const h = l.match(/^#{1,6} (.*)/); if (h) { html += '<h4>' + inline(h[1]) + '</h4>'; i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    let p = []; while (i < lines.length && lines[i].trim() && !/^(#{1,6} |\s*[-*] |\s*\d+[.)] |\s*\|)/.test(lines[i])) p.push(inline(lines[i++]));
+    if (!p.length) p.push(inline(lines[i++]));
+    html += '<p>' + p.join('<br>') + '</p>';
+  }
+  return html;
+}
+
+function setEngine(e) {
+  engine = e; try { localStorage.setItem('engine', e); } catch {}
+  $('#e-claude').setAttribute('aria-pressed', e === 'claude'); $('#e-local').setAttribute('aria-pressed', e === 'local');
+  $('#hint').textContent = e === 'claude' ? 'Claude: best answers, uses your Claude plan.' : 'Local: runs on this laptop, nothing leaves it. Simpler answers, no calculations; check important numbers.';
+  newChat();
+}
+function newChat() {
+  session = null; history = [];
+  chat.querySelectorAll('.q, .turn').forEach(n => n.remove());
+  chat.querySelector('.hello').hidden = false; chat.querySelector('.chips').hidden = false;
+}
+$('#e-claude').onclick = () => engine !== 'claude' && setEngine('claude');
+$('#e-local').onclick = () => engine !== 'local' && setEngine('local');
+$('#new').onclick = newChat;
+function renderChips(list) {
+  const box = chat.querySelector('.chips'); box.textContent = '';
+  for (const t of list || []) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = t; c.onclick = () => { q.value = t; ask(); }; box.append(c); }
+}
+q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = q.scrollHeight + 'px'; });
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
+$('#f').onsubmit = e => { e.preventDefault(); ask(); };
+
+async function loadStatus() {
+  try {
+    st = await (await fetch('/status')).json();
+    if (st.name) { $('#title').textContent = st.name; document.title = st.name; }
+    if (!chat.querySelector('.chip')) renderChips(st.examples);
+    $('#status').textContent = `Data as of ${st.updated || '?'} · ${st.files ?? '?'} files`;
+    $('#e-local').disabled = !st.local; $('#e-local').title = st.local ? 'Runs on this laptop: nothing leaves it, simpler answers' : `Local model not running (needs Ollama + ${st.local_model})`;
+    if (engine === 'local' && !st.local) setEngine('claude');
+    const pe = $('#pending'); pe.hidden = !st.open_reports;
+    pe.textContent = st.open_reports ? `${st.open_reports} report${st.open_reports > 1 ? 's' : ''} waiting for review` : '';
+    pe.title = 'Saved in data\\reports\\open\\ on the desk computer';
+  } catch { $('#status').textContent = 'Desk server not running — start it with the desk shortcut.'; }
+}
+
+async function ask() {
+  const text = q.value.trim(); if (!text || busy) return;
+  busy = true; sendBtn.disabled = true; q.value = ''; q.style.height = 'auto';
+  chat.querySelector('.hello').hidden = true; chat.querySelector('.chips').hidden = true;
+  const qd = document.createElement('div'); qd.className = 'q'; qd.innerHTML = '<div></div>'; qd.firstChild.textContent = text; chat.append(qd);
+  const turn = document.createElement('div'); turn.className = 'turn';
+  turn.innerHTML = '<div class="steps"><span class="now">Thinking…</span></div>'; chat.append(turn);
+  turn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const steps = []; let answer = '', secs = null, t0 = Date.now();
+  const stepsEl = turn.querySelector('.steps');
+  const showSteps = () => { stepsEl.innerHTML = '<span class="now"></span>'; stepsEl.firstChild.textContent = steps.length ? steps[steps.length - 1] + '…' : 'Thinking…'; };
+  try {
+    const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text, engine, session, history }) });
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let k; while ((k = buf.indexOf('\n\n')) >= 0) {
+        const line = buf.slice(0, k); buf = buf.slice(k + 2);
+        if (!line.startsWith('data: ')) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.type === 'step') { steps.push(ev.text); showSteps(); }
+        else if (ev.type === 'answer') answer = ev.text;
+        else if (ev.type === 'done') { secs = ev.secs; if (ev.session) session = ev.session; }
+      }
+    }
+  } catch (e) { answer = 'Could not reach the desk server. Close this tab and use the Ask Desk shortcut again.'; }
+  if (engine === 'local' && answer) history.push({ role: 'user', content: text }, { role: 'assistant', content: answer });
+  const a = document.createElement('div'); a.className = 'a'; a.innerHTML = md(answer || '(no answer)');
+  const meta = document.createElement('div'); meta.className = 'meta';
+  const usedEngine = engine, usedSession = session;
+  meta.innerHTML = `<span>${usedEngine === 'claude' ? 'Claude' : 'Local'} · ${secs ?? Math.round((Date.now() - t0) / 1000)}s</span><button class="copy">Copy</button><button class="rep">Report a problem</button>`;
+  meta.querySelector('.copy').onclick = e => { navigator.clipboard.writeText(answer).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1500); }); };
+  meta.querySelector('.rep').onclick = e => {
+    if (turn.querySelector('.report')) return;
+    const f = document.createElement('div'); f.className = 'report';
+    f.innerHTML = '<label>What is wrong or missing?</label><textarea rows="2" class="p"></textarea>' +
+      '<label>The correct answer or where to find it (if you know)</label><textarea rows="2" class="c"></textarea>' +
+      '<div class="row"><button class="ghost x">Cancel</button><button class="send s">Send report</button></div>';
+    f.querySelector('.x').onclick = () => f.remove();
+    f.querySelector('.s').onclick = async () => {
+      const problem = f.querySelector('.p').value.trim(); if (!problem) { f.querySelector('.p').focus(); return; }
+      const body = { question: text, answer, engine: usedEngine, session: usedSession, steps, problem, correct_answer: f.querySelector('.c').value.trim(), data_as_of: st.updated };
+      try { await fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); f.innerHTML = '<span class="pending">Report saved for review (data\\reports\\open\\).</span>'; e.target.remove(); loadStatus(); }
+      catch { f.querySelector('.s').textContent = 'Could not save, try again'; }
+    };
+    turn.append(f); f.querySelector('.p').focus();
+  };
+  stepsEl.innerHTML = steps.length ? `<details><summary>${steps.length} step(s) checked</summary></details>` : '';
+  if (steps.length) { const ul = document.createElement('ul'); steps.forEach(s => { const li = document.createElement('li'); li.textContent = s; ul.append(li); }); stepsEl.firstChild.append(ul); }
+  turn.append(a, meta);
+  busy = false; sendBtn.disabled = false; q.focus();
+}
+setEngine(engine === 'local' ? 'local' : 'claude');
+// ?ask=<question>[&engine=local|claude] asks straight away (bookmarks, links from other pages)
+const params = new URLSearchParams(location.search);
+if (params.get('engine') === 'local' || params.get('engine') === 'claude') setEngine(params.get('engine'));
+// Only the Local engine asks straight away; for Claude the question is filled in and waits for the user to press Ask,
+// so a link from another site can't make Claude run (it can run Python on this computer).
+loadStatus().then(() => { if (params.get('ask')) { q.value = params.get('ask').slice(0, 4000); if (engine === 'local') ask(); else q.focus(); } });
+setInterval(loadStatus, 60000);
+</script>
+</body>
+</html>

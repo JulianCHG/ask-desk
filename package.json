@@ -1,0 +1,16 @@
+{
+  "name": "ask-desk",
+  "version": "1.0.0",
+  "description": "Local Q&A chatbot over a team's report folder (Excel, PowerPoint, Word, PDF) with a Claude engine and a local Ollama engine.",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "index": "node app/mirror.mjs",
+    "index:full": "node app/mirror.mjs --full"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^4.10.38"
+  }
+}

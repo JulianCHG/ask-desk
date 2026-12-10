@@ -1,0 +1,20 @@
+{
+  "desk_name": "Ask Desk (demo)",
+  "shortcut_name": "Ask Desk demo",
+  "source_folder": "../demo/files",
+  "data_folder": "../data",
+  "skip_top_folders": [],
+  "skip_folder_pattern": "^(node_modules|archive|\\.git)$",
+  "skip_file_pattern": "(^~\\$|_backup)",
+  "working_copy_pattern": "\\\\old versions\\\\|_backup",
+  "extra_notes": null,
+  "port": 8765,
+  "local_model": "qwen3:8b",
+  "python": "",
+  "examples": [
+    "What is the latest DL headcount?",
+    "What was the unplanned absence rate last week, by department?",
+    "How many OT hours did direct labour do in November?",
+    "How many days of medical leave do we get?"
+  ]
+}

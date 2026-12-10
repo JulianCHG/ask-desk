@@ -1,0 +1,17 @@
+{
+  "_about": "Local engine only. routes: when a question matches 'question', the newest file matching 'file' is opened at the section matching 'section' (regular expressions; file paths relative to source_folder, with \\ between folders). glossary: words that mean the same thing. Add a route when the local engine keeps missing a topic.",
+  "routes": [
+    {"question": "head\\s?count|\\bhc\\b|workforce|manpower",
+     "targets": [{"file": "^Dashboard\\\\Headcount dashboard", "section": "^Sheet \"Weekly report\""},
+                 {"file": "^Weekly report\\\\W\\d+\\\\", "section": "^Slide 1\\b"}]},
+    {"question": "absen|unplanned",
+     "targets": [{"file": "^Weekly report\\\\W\\d+\\\\", "section": "^Slide 2\\b"}]},
+    {"question": "\\bot\\b|overtime",
+     "targets": [{"file": "^OT\\\\OT report", "section": "^Sheet \"Summary\""}]}
+  ],
+  "glossary": [
+    ["mc", "medical leave", "sick leave"], ["al", "annual leave"], ["ot", "overtime"],
+    ["hc", "headcount", "head count", "current hc"], ["dl", "direct labour", "direct labor"], ["idl", "indirect labour", "indirect labor"],
+    ["attrition", "turnover", "leaver"], ["absence", "absenteeism", "absent", "unplanned"]
+  ]
+}

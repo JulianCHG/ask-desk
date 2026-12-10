@@ -1,0 +1,18 @@
+# --- private: never upload ---
+# real settings, rules and everything read from the team folder
+config/desk.config.json
+config/routes.json
+CLAUDE.md
+data/
+data-*/
+MY SETUP.md
+_old/
+.claude/settings.local.json
+
+# generated / local
+demo/files/
+node_modules/
+__pycache__/
+*.pyc
+*.bak-*
+~$*
